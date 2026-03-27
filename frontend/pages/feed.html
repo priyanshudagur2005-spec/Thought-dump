@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thought Dump — Feed 🧠</title>
+  <link rel="stylesheet" href="/css/shared.css" />
+  <link rel="stylesheet" href="/css/feed.css" />
+</head>
+<body>
+  <div class="meme-bg"></div>
+  <div id="toast-container"></div>
+
+  <div class="app-layout">
+    <!-- ── NAVBAR ── -->
+    <nav class="navbar">
+      <a href="/feed" class="nav-brand">THOUGHT DUMP</a>
+      <div class="nav-search">
+        <span>🔍</span>
+        <input type="text" id="search-input" placeholder="Search thoughts..." />
+      </div>
+      <div class="nav-actions">
+        <button class="nav-btn" onclick="toggleTheme()" title="Toggle theme" id="theme-btn">🌙</button>
+        <div class="nav-user" id="nav-user">
+          <div class="nav-avatar">👻</div>
+          <span id="nav-anon-name">Loading...</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="logout()">👋 Logout</button>
+      </div>
+    </nav>
+
+    <!-- ── SIDEBAR LEFT ── -->
+    <aside class="sidebar-left">
+      <div class="sidebar-title">Navigate</div>
+      <div class="sidebar-nav">
+        <button class="nav-item active" id="nav-feed" onclick="setView('feed')">
+          <span class="nav-item-icon">🏠</span> Feed
+        </button>
+        <button class="nav-item" id="nav-trending" onclick="setView('trending')">
+          <span class="nav-item-icon">🔥</span> Trending
+        </button>
+        <button class="nav-item" id="nav-my" onclick="setView('my')">
+          <span class="nav-item-icon">✍️</span> My Thoughts
+        </button>
+      </div>
+
+      <div class="sidebar-title">Categories</div>
+      <div class="category-list">
+        <button class="category-btn active" data-cat="All" onclick="filterCategory(this,'All')">🌐 All</button>
+        <button class="category-btn" data-cat="Love" onclick="filterCategory(this,'Love')">❤️ Love</button>
+        <button class="category-btn" data-cat="Life" onclick="filterCategory(this,'Life')">🌱 Life</button>
+        <button class="category-btn" data-cat="Study" onclick="filterCategory(this,'Study')">📚 Study</button>
+        <button class="category-btn" data-cat="Confession" onclick="filterCategory(this,'Confession')">🤫 Confession</button>
+        <button class="category-btn" data-cat="Funny" onclick="filterCategory(this,'Funny')">😂 Funny</button>
+        <button class="category-btn" data-cat="Motivation" onclick="filterCategory(this,'Motivation')">💪 Motivation</button>
+        <button class="category-btn" data-cat="Rant" onclick="filterCategory(this,'Rant')">😤 Rant</button>
+        <button class="category-btn" data-cat="Dream" onclick="filterCategory(this,'Dream')">💭 Dream</button>
+        <button class="category-btn" data-cat="Other" onclick="filterCategory(this,'Other')">✨ Other</button>
+      </div>
+
+      <div class="sidebar-title" style="margin-top:20px;">Mood Filter</div>
+      <div class="mood-grid">
+        <button class="mood-btn active" data-mood="All" onclick="filterMood(this,'All')">🌈 All</button>
+        <button class="mood-btn" data-mood="Happy" onclick="filterMood(this,'Happy')">😄 Happy</button>
+        <button class="mood-btn" data-mood="Sad" onclick="filterMood(this,'Sad')">😢 Sad</button>
+        <button class="mood-btn" data-mood="Angry" onclick="filterMood(this,'Angry')">😡 Angry</button>
+        <button class="mood-btn" data-mood="Motivated" onclick="filterMood(this,'Motivated')">💪 Motivated</button>
+        <button class="mood-btn" data-mood="Anxious" onclick="filterMood(this,'Anxious')">😰 Anxious</button>
+        <button class="mood-btn" data-mood="Excited" onclick="filterMood(this,'Excited')">🤩 Excited</button>
+        <button class="mood-btn" data-mood="Confused" onclick="filterMood(this,'Confused')">🤔 Confused</button>
+        <button class="mood-btn" data-mood="Nostalgic" onclick="filterMood(this,'Nostalgic')">🥺 Nostalgic</button>
+        <button class="mood-btn" data-mood="Grateful" onclick="filterMood(this,'Grateful')">🙏 Grateful</button>
+        <button class="mood-btn" data-mood="Frustrated" onclick="filterMood(this,'Frustrated')">😤 Frustrated</button>
+      </div>
+    </aside>
+
+    <!-- ── MAIN FEED ── -->
+    <main class="feed-main" id="feed-main">
+      <div class="feed-header">
+        <div class="feed-title" id="feed-title">🧠 Latest Thoughts</div>
+        <div class="feed-filters">
+          <button class="filter-chip active" data-sort="latest" onclick="setSort(this,'latest')">🕐 Latest</button>
+          <button class="filter-chip" data-sort="trending" onclick="setSort(this,'trending')">🔥 Most Liked</button>
+          <button class="filter-chip" data-sort="oldest" onclick="setSort(this,'oldest')">⏳ Oldest</button>
+        </div>
+      </div>
+
+      <div id="feed-container">
+        <div class="loading-center"><div class="spinner"></div></div>
+      </div>
+
+      <div id="pagination" class="pagination"></div>
+    </main>
+
+    <!-- ── SIDEBAR RIGHT ── -->
+    <aside class="sidebar-right">
+      <div class="trending-card">
+        <div class="trending-header">🔥 Trending Now</div>
+        <div id="trending-list">
+          <div class="loading-center" style="padding:20px;"><div class="spinner"></div></div>
+        </div>
+      </div>
+
+      <div class="trending-card" style="background: linear-gradient(135deg,rgba(191,0,255,0.08),rgba(0,245,255,0.04)); border-color: rgba(191,0,255,0.3);">
+        <div class="trending-header">😂 Meme of the Moment</div>
+        <div id="meme-rotator" style="text-align:center; padding: 10px 0;">
+          <div style="font-size:48px;" id="meme-emoji">🤡</div>
+          <div style="font-family:var(--font-fun); font-size:14px; color:var(--text-muted); margin-top:8px;" id="meme-caption">Me explaining my life choices at 3am</div>
+        </div>
+      </div>
+
+      <div class="trending-card">
+        <div class="trending-header">📊 Vibes Today</div>
+        <div id="mood-stats" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ── FAB ── -->
+  <button class="fab" onclick="openPostModal()" title="Post a thought">✍️</button>
+
+  <!-- ── POST THOUGHT MODAL ── -->
+  <div class="modal-overlay" id="post-modal" style="display:none;">
+    <div class="modal" style="max-width:640px;">
+      <div class="modal-header">
+        <div class="modal-title">✍️ Dump Your Thoughts</div>
+        <button class="modal-close" onclick="closePostModal()">✕</button>
+      </div>
+
+      <div style="background:rgba(191,0,255,0.08);border:1px solid rgba(191,0,255,0.2);border-radius:var(--radius-md);padding:12px 16px;margin-bottom:18px;font-size:13px;color:var(--text-muted);">
+        👻 You'll post as <strong style="color:var(--lavender);" id="modal-anon-name">Anonymous</strong> — your real identity is never revealed!
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="input-group">
+          <label class="input-label">💭 Your Thought</label>
+          <textarea class="textarea" id="thought-content" placeholder="Pour your heart out... (minimum 200 characters, max 1500)" style="min-height:180px;"></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+            <div id="char-count" class="word-count under">0 / 200–1500 chars</div>
+            <div id="char-status" style="font-size:12px;"></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="input-group">
+            <label class="input-label">📂 Category</label>
+            <select class="select" id="thought-category">
+              <option value="Love">❤️ Love</option>
+              <option value="Life">🌱 Life</option>
+              <option value="Study">📚 Study</option>
+              <option value="Confession">🤫 Confession</option>
+              <option value="Funny">😂 Funny</option>
+              <option value="Motivation">💪 Motivation</option>
+              <option value="Rant">😤 Rant</option>
+              <option value="Dream">💭 Dream</option>
+              <option value="Other">✨ Other</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label class="input-label">🎭 Current Mood</label>
+            <select class="select" id="thought-mood">
+              <option value="Happy">😄 Happy</option>
+              <option value="Sad">😢 Sad</option>
+              <option value="Angry">😡 Angry</option>
+              <option value="Motivated">💪 Motivated</option>
+              <option value="Anxious">😰 Anxious</option>
+              <option value="Excited">🤩 Excited</option>
+              <option value="Confused">🤔 Confused</option>
+              <option value="Nostalgic">🥺 Nostalgic</option>
+              <option value="Grateful">🙏 Grateful</option>
+              <option value="Frustrated">😤 Frustrated</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary" style="flex:1;font-family:var(--font-fun);font-size:16px;" id="submit-thought-btn" onclick="submitThought()">
+            🚀 Post Anonymously!
+          </button>
+          <button class="btn btn-secondary" onclick="closePostModal()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── REPORT MODAL ── -->
+  <div class="modal-overlay" id="report-modal" style="display:none;">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <div class="modal-title">🚨 Report Content</div>
+        <button class="modal-close" onclick="closeReportModal()">✕</button>
+      </div>
+      <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">Why are you reporting this? Help keep Thought Dump a safe space 🛡️</p>
+      <div class="report-reasons" id="report-reasons">
+        <button class="report-reason-btn" onclick="selectReason(this,'Spam')">🗑️ Spam</button>
+        <button class="report-reason-btn" onclick="selectReason(this,'Hate Speech')">💢 Hate Speech</button>
+        <button class="report-reason-btn" onclick="selectReason(this,'Harassment')">😡 Harassment</button>
+        <button class="report-reason-btn" onclick="selectReason(this,'Misinformation')">❌ Misinformation</button>
+        <button class="report-reason-btn" onclick="selectReason(this,'Inappropriate Content')">🔞 Inappropriate Content</button>
+        <button class="report-reason-btn" onclick="selectReason(this,'Other')">🤷 Other</button>
+      </div>
+      <textarea class="textarea" id="report-description" placeholder="Additional details (optional)..." style="min-height:80px;margin-top:14px;"></textarea>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button class="btn btn-danger" style="flex:1;" id="submit-report-btn" onclick="submitReport()" disabled>Submit Report</button>
+        <button class="btn btn-secondary" onclick="closeReportModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── READ MORE MODAL ── -->
+  <div class="modal-overlay" id="read-modal" style="display:none;">
+    <div class="modal" style="max-width:600px;">
+      <div class="modal-header">
+        <div class="modal-title" id="read-modal-title">💭 Full Thought</div>
+        <button class="modal-close" onclick="document.getElementById('read-modal').style.display='none'">✕</button>
+      </div>
+      <div id="read-modal-content" style="color:var(--text-primary);font-size:15px;line-height:1.8;white-space:pre-wrap;word-break:break-word;"></div>
+      <div style="display:flex;gap:8px;margin-top:20px;flex-wrap:wrap;" id="read-modal-badges"></div>
+    </div>
+  </div>
+
+  <script src="/js/shared.js"></script>
+  <script src="/js/feed.js"></script>
+</body>
+</html>

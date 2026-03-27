@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thought Dump — Join the Chaos 🎭</title>
+  <link rel="stylesheet" href="/css/shared.css" />
+  <style>
+    body { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+    .auth-container { position: relative; z-index: 1; width: 100%; max-width: 480px; }
+    .auth-brand { text-align: center; margin-bottom: 28px; }
+    .brand-logo {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 7vw, 68px);
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-cyan), var(--neon-pink));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      filter: drop-shadow(0 0 25px rgba(191,0,255,0.6));
+    }
+    .brand-tagline { font-family: var(--font-fun); font-size: 16px; color: var(--lavender); margin-top: 6px; }
+
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      box-shadow: var(--glow-md), 0 20px 60px rgba(0,0,0,0.5);
+      position: relative; overflow: hidden;
+    }
+    .auth-card::before {
+      content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+      background: conic-gradient(transparent, rgba(0,245,255,0.05), transparent 30%);
+      animation: rotate 10s linear infinite;
+    }
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    .auth-card > * { position: relative; z-index: 1; }
+
+    .auth-title { font-family: var(--font-fun); font-size: 26px; color: var(--lavender-light); margin-bottom: 6px; }
+    .auth-subtitle { color: var(--text-muted); font-size: 13px; margin-bottom: 22px; }
+
+    .auth-form { display: flex; flex-direction: column; gap: 16px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .anonymous-preview {
+      background: linear-gradient(135deg, rgba(191,0,255,0.1), rgba(0,245,255,0.05));
+      border: 1px solid rgba(191,0,255,0.3);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      text-align: center;
+    }
+    .anon-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .anon-name { font-family: var(--font-fun); font-size: 22px; color: var(--neon-purple); text-shadow: 0 0 15px rgba(191,0,255,0.5); }
+    .anon-note { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+    .password-strength { height: 4px; border-radius: 2px; margin-top: 6px; transition: var(--transition); background: var(--border); }
+
+    .error-msg { color: #ff6b6b; font-size: 13px; padding: 10px 14px; background: rgba(255,60,60,0.1); border-radius: var(--radius-sm); border: 1px solid rgba(255,60,60,0.2); display: none; }
+
+    .submit-btn { width: 100%; padding: 14px; font-family: var(--font-fun); font-size: 18px; letter-spacing: 1px; }
+    .auth-footer { text-align: center; margin-top: 18px; color: var(--text-muted); font-size: 14px; }
+    .auth-footer a { color: var(--lavender); text-decoration: none; font-weight: 600; }
+    .auth-footer a:hover { color: var(--neon-purple); }
+
+    .perks { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .perk { background: rgba(139,92,246,0.1); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 12px; font-size: 12px; color: var(--lavender); flex: 1; min-width: 120px; text-align: center; }
+
+    .theme-toggle { position: fixed; top: 20px; right: 20px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 50%; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; transition: var(--transition); z-index: 100; }
+    .theme-toggle:hover { border-color: var(--border-glow); box-shadow: var(--glow-sm); }
+  </style>
+</head>
+<body>
+  <div class="meme-bg"></div>
+  <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+  <div id="toast-container"></div>
+
+  <div class="auth-container">
+    <div class="auth-brand">
+      <div class="brand-logo">THOUGHT DUMP</div>
+      <div class="brand-tagline">🎭 Join 1000s of anonymous over-thinkers!</div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-title">🎪 Create Your Anonymous Identity</div>
+      <div class="auth-subtitle">Your real name stays hidden. Forever. We promise. (Probably.)</div>
+
+      <div class="perks">
+        <div class="perk">👻 100% Anonymous</div>
+        <div class="perk">🔥 Trending Posts</div>
+        <div class="perk">💬 Comment Freely</div>
+      </div>
+
+      <!-- Anonymous name preview -->
+      <div class="anonymous-preview" style="margin-bottom: 20px;">
+        <div class="anon-label">Your Anonymous Identity Will Be</div>
+        <div class="anon-name" id="anon-preview">???</div>
+        <div class="anon-note">✨ Auto-generated after signup. Totally random. Totally you.</div>
+      </div>
+
+      <div class="error-msg" id="error-msg"></div>
+
+      <form class="auth-form" id="register-form">
+        <div class="input-group">
+          <label class="input-label">👤 Username (private, for login only)</label>
+          <input type="text" class="input" id="username" placeholder="your_secret_username" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]+" autocomplete="username" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">📧 Email Address</label>
+          <input type="email" class="input" id="email" placeholder="nobody@knows.who" required autocomplete="email" />
+        </div>
+        <div class="input-group">
+          <label class="input-label">🔐 Password (min 6 chars)</label>
+          <input type="password" class="input" id="password" placeholder="••••••••" required minlength="6" autocomplete="new-password" id="password" />
+          <div class="password-strength" id="pwd-strength"></div>
+        </div>
+        <div class="input-group">
+          <label class="input-label">🔐 Confirm Password</label>
+          <input type="password" class="input" id="confirm-password" placeholder="••••••••" required autocomplete="new-password" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg submit-btn" id="register-btn">
+          🚀 Join the Chaos!
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        Already confessing anonymously? <a href="/">Log in →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/shared.js"></script>
+  <script>
+    if (Auth.isLoggedIn()) window.location.href = '/feed';
+
+    // Random anonymous name preview
+    const adjs = ['Silent','Mystic','Shadow','Cosmic','Neon','Fuzzy','Wacky','Sneaky','Groovy','Zesty'];
+    const nouns = ['Soul','Ghost','Mind','Panda','Noodle','Pickle','Waffle','Muffin','Banana','Unicorn'];
+    const num = Math.floor(Math.random() * 9000) + 1000;
+    const preview = adjs[Math.floor(Math.random() * adjs.length)] + nouns[Math.floor(Math.random() * nouns.length)] + num;
+    document.getElementById('anon-preview').textContent = preview;
+
+    // Password strength
+    document.getElementById('password').addEventListener('input', function() {
+      const bar = document.getElementById('pwd-strength');
+      const val = this.value;
+      let strength = 0;
+      if (val.length >= 6) strength++;
+      if (val.length >= 10) strength++;
+      if (/[A-Z]/.test(val)) strength++;
+      if (/[0-9]/.test(val)) strength++;
+      if (/[^A-Za-z0-9]/.test(val)) strength++;
+      const colors = ['#ff4444', '#ff8800', '#ffcc00', '#88ff00', '#00ff88'];
+      const widths = ['20%', '40%', '60%', '80%', '100%'];
+      bar.style.background = colors[strength - 1] || 'var(--border)';
+      bar.style.width = widths[strength - 1] || '0';
+    });
+
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('register-btn');
+      const errEl = document.getElementById('error-msg');
+      errEl.style.display = 'none';
+
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirm-password').value;
+      if (password !== confirm) {
+        errEl.textContent = "Passwords don't match! 😅";
+        errEl.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Creating your identity...';
+      try {
+        const data = await apiFetch('/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            email: document.getElementById('email').value,
+            password
+          })
+        });
+        Auth.setSession(data.token, data.user);
+        showToast(`Welcome to the chaos, ${data.user.anonymousName}! 🎉`, 'success');
+        setTimeout(() => window.location.href = '/feed', 1000);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = '🚀 Join the Chaos!';
+      }
+    });
+  </script>
+</body>
+</html>

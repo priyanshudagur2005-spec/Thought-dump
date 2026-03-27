@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thought Dump — Admin Panel 🛡️</title>
+  <link rel="stylesheet" href="/css/shared.css" />
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+<body>
+  <div class="meme-bg"></div>
+  <div id="toast-container"></div>
+
+  <!-- ── LOGIN SCREEN ── -->
+  <div id="admin-login-screen" style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
+    <div style="width:100%;max-width:420px;position:relative;z-index:1;">
+      <div style="text-align:center;margin-bottom:28px;">
+        <div style="font-family:var(--font-display);font-size:56px;background:linear-gradient(135deg,#ff4444,var(--neon-purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;filter:drop-shadow(0 0 20px rgba(255,60,60,0.5));">ADMIN</div>
+        <div style="font-family:var(--font-fun);font-size:18px;color:#ff6b6b;margin-top:4px;">🛡️ Thought Dump Control Center</div>
+      </div>
+
+      <div style="background:rgba(255,60,60,0.08);border:1px solid rgba(255,60,60,0.2);border-radius:var(--radius-md);padding:12px 16px;margin-bottom:20px;font-size:13px;color:#ff9999;text-align:center;">
+        ⚠️ Authorized Personnel Only. Violators will be judged. Harshly.
+      </div>
+
+      <div class="card" style="border-color:rgba(255,60,60,0.3);box-shadow:0 0 30px rgba(255,60,60,0.15);">
+        <div id="admin-login-error" class="error-msg" style="display:none;margin-bottom:16px;"></div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="input-group">
+            <label class="input-label" style="color:#ff9999;">📧 Admin Email</label>
+            <input type="email" class="input" id="admin-email" placeholder="admin@thoughtdump.com" />
+          </div>
+          <div class="input-group">
+            <label class="input-label" style="color:#ff9999;">🔐 Admin Password</label>
+            <input type="password" class="input" id="admin-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()" />
+          </div>
+          <button class="btn" style="background:linear-gradient(135deg,#dc2626,#991b1b);color:white;padding:14px;font-family:var(--font-fun);font-size:18px;letter-spacing:1px;box-shadow:0 0 20px rgba(220,38,38,0.3);" id="admin-login-btn" onclick="adminLogin()">
+            🛡️ Enter the Vault
+          </button>
+          <div style="text-align:center;"><a href="/" style="color:var(--text-muted);font-size:13px;text-decoration:none;">← Back to Site</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ADMIN DASHBOARD ── -->
+  <div id="admin-dashboard" style="display:none;">
+    <div class="admin-layout">
+      <!-- NAVBAR -->
+      <nav class="admin-navbar">
+        <div class="admin-brand">
+          <div class="admin-logo">THOUGHT DUMP</div>
+          <div class="admin-badge">Admin</div>
+        </div>
+        <div class="admin-user-info">
+          <span>🛡️ <span id="admin-name-display">Admin</span></span>
+          <button class="btn btn-secondary btn-sm" onclick="adminLogout()">Logout</button>
+          <a href="/feed" class="btn btn-secondary btn-sm">← Live Site</a>
+        </div>
+      </nav>
+
+      <!-- SIDEBAR -->
+      <aside class="admin-sidebar">
+        <div class="admin-nav-section">
+          <div class="admin-nav-title">Overview</div>
+          <button class="admin-nav-item active" id="anav-dashboard" onclick="showAdminPage('dashboard')">
+            📊 Dashboard
+          </button>
+        </div>
+        <div class="admin-nav-section">
+          <div class="admin-nav-title">Moderation</div>
+          <button class="admin-nav-item" id="anav-reports" onclick="showAdminPage('reports')">
+            🚨 Reports <span class="admin-nav-badge" id="pending-count-badge">0</span>
+          </button>
+          <button class="admin-nav-item" id="anav-thoughts" onclick="showAdminPage('thoughts')">
+            💭 All Thoughts
+          </button>
+        </div>
+        <div class="admin-nav-section">
+          <div class="admin-nav-title">Users</div>
+          <button class="admin-nav-item" id="anav-users" onclick="showAdminPage('users')">
+            👥 Manage Users
+          </button>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main class="admin-main">
+
+        <!-- ── DASHBOARD PAGE ── -->
+        <div class="admin-page active" id="page-dashboard">
+          <div class="admin-page-header">
+            <div class="admin-page-title">📊 Dashboard</div>
+            <div class="admin-page-subtitle">Welcome back, admin. Here's what's happening on Thought Dump.</div>
+          </div>
+
+          <div class="stats-grid" id="stats-grid">
+            <div class="stat-card shimmer"><span class="stat-emoji">👥</span><div class="stat-value">—</div><div class="stat-label">Users</div></div>
+            <div class="stat-card shimmer"><span class="stat-emoji">💭</span><div class="stat-value">—</div><div class="stat-label">Thoughts</div></div>
+            <div class="stat-card shimmer"><span class="stat-emoji">💬</span><div class="stat-value">—</div><div class="stat-label">Comments</div></div>
+            <div class="stat-card shimmer"><span class="stat-emoji">🚨</span><div class="stat-value">—</div><div class="stat-label">Reports</div></div>
+            <div class="stat-card shimmer warning"><span class="stat-emoji">⏳</span><div class="stat-value">—</div><div class="stat-label">Pending</div></div>
+            <div class="stat-card shimmer danger"><span class="stat-emoji">🚫</span><div class="stat-value">—</div><div class="stat-label">Blocked</div></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;" id="dashboard-activity">
+            <div class="data-table-wrap">
+              <div class="data-table-header"><div class="data-table-title">🕐 Recent Reports</div></div>
+              <div id="recent-reports-list" style="padding:16px;color:var(--text-muted);font-size:13px;">Loading...</div>
+            </div>
+            <div class="data-table-wrap">
+              <div class="data-table-header"><div class="data-table-title">🔥 Top Thoughts</div></div>
+              <div id="top-thoughts-list" style="padding:16px;color:var(--text-muted);font-size:13px;">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── REPORTS PAGE ── -->
+        <div class="admin-page" id="page-reports">
+          <div class="admin-page-header">
+            <div class="admin-page-title">🚨 Reports</div>
+            <div class="admin-page-subtitle">Review and moderate reported content.</div>
+          </div>
+
+          <div class="data-table-wrap">
+            <div class="data-table-header">
+              <div class="data-table-title">All Reports</div>
+              <div class="data-table-filters">
+                <select class="filter-select" id="report-status-filter" onchange="loadReports(1)">
+                  <option value="">All Statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="reviewed">Reviewed</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="dismissed">Dismissed</option>
+                </select>
+              </div>
+            </div>
+            <div id="reports-table-body">
+              <div class="loading-center"><div class="spinner"></div></div>
+            </div>
+            <div class="admin-pagination" id="reports-pagination"></div>
+          </div>
+        </div>
+
+        <!-- ── THOUGHTS PAGE ── -->
+        <div class="admin-page" id="page-thoughts">
+          <div class="admin-page-header">
+            <div class="admin-page-title">💭 All Thoughts</div>
+            <div class="admin-page-subtitle">View, manage and delete thoughts.</div>
+          </div>
+          <div class="data-table-wrap">
+            <div class="data-table-header">
+              <div class="data-table-title">Thoughts Database</div>
+            </div>
+            <div id="thoughts-table-body">
+              <div class="loading-center"><div class="spinner"></div></div>
+            </div>
+            <div class="admin-pagination" id="thoughts-pagination"></div>
+          </div>
+        </div>
+
+        <!-- ── USERS PAGE ── -->
+        <div class="admin-page" id="page-users">
+          <div class="admin-page-header">
+            <div class="admin-page-title">👥 Manage Users</div>
+            <div class="admin-page-subtitle">Block, unblock and manage user accounts.</div>
+          </div>
+          <div class="data-table-wrap">
+            <div class="data-table-header">
+              <div class="data-table-title">User Accounts</div>
+            </div>
+            <div id="users-table-body">
+              <div class="loading-center"><div class="spinner"></div></div>
+            </div>
+            <div class="admin-pagination" id="users-pagination"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ── CONFIRM MODAL ── -->
+  <div class="modal-overlay" id="confirm-modal" style="display:none;">
+    <div class="modal confirm-modal">
+      <div class="modal-header">
+        <div class="modal-title" id="confirm-title">Confirm Action</div>
+        <button class="modal-close" onclick="document.getElementById('confirm-modal').style.display='none'">✕</button>
+      </div>
+      <div class="confirm-text" id="confirm-text"></div>
+      <div class="confirm-actions">
+        <button class="btn btn-danger" id="confirm-ok-btn" onclick="executeConfirm()">Confirm</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('confirm-modal').style.display='none'">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BLOCK USER MODAL ── -->
+  <div class="modal-overlay" id="block-modal" style="display:none;">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <div class="modal-title">🚫 Block User</div>
+        <button class="modal-close" onclick="document.getElementById('block-modal').style.display='none'">✕</button>
+      </div>
+      <div class="input-group" style="margin-bottom:16px;">
+        <label class="input-label">Block Reason</label>
+        <select class="select" id="block-reason">
+          <option>Violation of community guidelines</option>
+          <option>Spam</option>
+          <option>Harassment</option>
+          <option>Hate speech</option>
+          <option>Repeated violations</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-danger" style="flex:1;" onclick="confirmBlockUser()">🚫 Block User</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('block-modal').style.display='none'">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/shared.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
